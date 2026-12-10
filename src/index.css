@@ -1,0 +1,209 @@
+@import 'tailwindcss';
+
+/* Exact faces resolved via <figma_imported_fonts> manifest */
+@font-face {
+  font-family: 'Inter:Regular';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter:Semi Bold';
+  src: url('https://static.figma.com/font/Inter_1') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  /* Material Design 3 high-contrast light color roles (WCAG 2.2 AA/AAA) */
+  --md-sys-color-surface: #f7f9fc;
+  --md-sys-color-surface-bright: #ffffff;
+  --md-sys-color-surface-container: #eef2f7;
+  --md-sys-color-surface-container-high: #e4eaf2;
+  --md-sys-color-on-surface: #1b1e23;
+  --md-sys-color-on-surface-variant: #4c5360;
+  --md-sys-color-outline: #6c7380;
+  --md-sys-color-outline-variant: #cfd6e0;
+
+  --md-sys-color-primary: #1f242b;
+  --md-sys-color-primary-hover: #2f3640;
+  --md-sys-color-primary-active: #14181e;
+  --md-sys-color-on-primary: #ffffff;
+
+  --md-sys-color-secondary-container: #e3e8ef;
+  --md-sys-color-secondary-container-hover: #d6dde7;
+  --md-sys-color-on-secondary-container: #1b1e23;
+
+  --md-sys-color-focus-ring: #0b57d0;
+
+  /* Semantic status roles */
+  --md-sys-color-success-container: #e8f8ee;
+  --md-sys-color-success-border: #14804a;
+  --md-sys-color-on-success-container: #064e2b;
+
+  --md-sys-color-warning-container: #fef6e2;
+  --md-sys-color-warning-border: #9a5b00;
+  --md-sys-color-on-warning-container: #5c3200;
+
+  --md-sys-color-neutral-badge-bg: #eef1f5;
+  --md-sys-color-neutral-badge-border: #5e6673;
+  --md-sys-color-neutral-badge-text: #1b1e23;
+
+  --md-sys-color-error-container: #fceceb;
+  --md-sys-color-error-border: #c5221f;
+  --md-sys-color-on-error-container: #7f110e;
+
+  /* Fluid typography scale (100% standard mode) */
+  --app-font-regular: 'Inter:Regular', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --app-font-semibold: 'Inter:Semi Bold', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --fs-appbar: 1.25rem; /* 20px */
+  --fs-headline: 1.5rem; /* 24px */
+  --fs-title: 1.125rem; /* 18px */
+  --fs-body: 1rem; /* 16px */
+  --fs-label: 1rem; /* 16px */
+  --fs-small: 0.875rem; /* 14px */
+  --fs-badge: 0.875rem; /* 14px */
+  --lh-tight: 1.22;
+  --lh-body: 1.45;
+}
+
+/* WCAG 2.2 SC 1.4.4 — 200% Text Resize Mode without clipping or horizontal overflow */
+[data-text-scale='200'] {
+  --fs-appbar: clamp(1.375rem, 5vw, 1.75rem);
+  --fs-headline: clamp(2rem, 8vw, 2.25rem);
+  --fs-title: clamp(1.4375rem, 5.5vw, 1.625rem);
+  --fs-body: clamp(1.5rem, 5.6vw, 1.6875rem);
+  --fs-label: clamp(1.4375rem, 5.4vw, 1.625rem);
+  --fs-small: clamp(1.3125rem, 5vw, 1.5rem);
+  --fs-badge: clamp(1.125rem, 4.5vw, 1.375rem);
+  --lh-tight: 1.25;
+  --lh-body: 1.38;
+}
+
+@keyframes screenEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    font-family: var(--app-font-regular);
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--md-sys-color-surface);
+    color: var(--md-sys-color-on-surface);
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  button,
+  a,
+  input {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--md-sys-color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Mobile-first app shell: edge-to-edge on phones, centered phone viewport on wider screens */
+.mobile-viewport-stage {
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--md-sys-color-surface);
+}
+
+.mobile-app-shell {
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--md-sys-color-surface);
+}
+
+@media (min-width: 640px) {
+  .mobile-viewport-stage {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px 16px;
+    background-color: #e9eef5;
+  }
+
+  .mobile-app-shell {
+    max-width: 412px;
+    min-height: min(844px, calc(100dvh - 40px));
+    border-radius: 28px;
+    border: 1px solid var(--md-sys-color-outline-variant);
+    box-shadow:
+      0 18px 44px -14px rgba(15, 23, 42, 0.2),
+      0 4px 14px -4px rgba(15, 23, 42, 0.08);
+    overflow-x: clip;
+  }
+}
+
+.app-screen-enter {
+  animation: screenEnter 250ms cubic-bezier(0, 0, 0.58, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-screen-enter {
+    animation: none;
+  }
+}
+
+/* Material Design 3 elevation shadows */
+.md3-card-focus {
+  box-shadow:
+    0 4px 12px -2px rgba(12, 12, 13, 0.1),
+    0 2px 6px -1px rgba(12, 12, 13, 0.06);
+}
+
+.md3-btn-elevated {
+  box-shadow:
+    0 4px 6px -1px rgba(12, 12, 13, 0.14),
+    0 2px 4px -2px rgba(12, 12, 13, 0.08);
+}
+
+.md3-btn-elevated:hover {
+  box-shadow:
+    0 6px 12px -2px rgba(12, 12, 13, 0.18),
+    0 3px 6px -2px rgba(12, 12, 13, 0.1);
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 12px;
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+  font-family: var(--app-font-semibold);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 150ms ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
