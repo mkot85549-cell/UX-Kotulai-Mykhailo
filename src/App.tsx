@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import BottomNavBar from './components/BottomNavBar';
-import ConnectionErrorScreen from './components/ConnectionErrorScreen';
-import DetailScreen from './components/DetailScreen';
-import HistoryScreen from './components/HistoryScreen';
-import HomeScreen from './components/HomeScreen';
-import InvalidNumberScreen from './components/InvalidNumberScreen';
+import TextScaleSheet from './components/TextScaleSheet';
 import TopAppBar from './components/TopAppBar';
+import ConnectionErrorPage from './pages/ConnectionErrorPage';
+import DetailPage from './pages/DetailPage';
+import HistoryPage from './pages/HistoryPage';
+import HomePage from './pages/HomePage';
+import InvalidNumberPage from './pages/InvalidNumberPage';
 import {
   PARCELS,
   SAMPLE_INVALID_NUMBER,
@@ -15,6 +15,7 @@ import {
   isValidTrackingNumber,
   type ParcelRecord,
   type ScreenId,
+  type TextScale,
 } from './data/parcels';
 
 export default function App() {
@@ -22,7 +23,8 @@ export default function App() {
   const [trackingInput, setTrackingInput] = useState<string>('');
   const [invalidValue, setInvalidValue] = useState<string>(SAMPLE_INVALID_NUMBER);
   const [activeParcel, setActiveParcel] = useState<ParcelRecord>(PARCELS[0]);
-  const [isLargeText, setIsLargeText] = useState<boolean>(false);
+  const [textScale, setTextScale] = useState<TextScale>(100);
+  const [isTextScaleOpen, setIsTextScaleOpen] = useState<boolean>(false);
 
   // Live regions for screen readers (VoiceOver / TalkBack)
   const [politeAnnouncement, setPoliteAnnouncement] = useState<string>('');
@@ -55,17 +57,25 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [screen]);
 
-  const handleToggleLargeText = useCallback(() => {
-    setIsLargeText((prev) => {
-      const next = !prev;
-      announcePolite(
-        next
-          ? 'Zapnutý režim Písmo 200 %.'
-          : 'Prepnuté na štandardnú veľkosť písma 100 %.'
-      );
-      return next;
-    });
-  }, [announcePolite]);
+  // Update document title on screen transitions (WCAG 2.4.2)
+  useEffect(() => {
+    const pageTitleMap: Record<ScreenId, string> = {
+      home: 'Domov | Sledovanie zásielky',
+      detail: `Detail zásielky ${activeParcel.trackingNumber} | Sledovanie zásielky`,
+      history: 'História zásielok | Sledovanie zásielky',
+      'error-connection': 'Chyba pripojenia | Sledovanie zásielky',
+      'error-invalid': 'Neplatné číslo zásielky | Sledovanie zásielky',
+    };
+    document.title = pageTitleMap[screen];
+  }, [screen, activeParcel.trackingNumber]);
+
+  const handleSelectTextScale = useCallback(
+    (scale: TextScale) => {
+      setTextScale(scale);
+      announcePolite(`Veľkosť písma nastavená na ${scale} %.`);
+    },
+    [announcePolite]
+  );
 
   const handlePasteSampleOrClipboard = useCallback(async () => {
     let pastedValue = SAMPLE_TRACKING_NUMBER;
@@ -226,7 +236,7 @@ export default function App() {
         };
       case 'detail':
         return {
-          title: isLargeText ? 'Detail · 200 %' : 'Detail',
+          title: 'Detail',
           showBack: true,
           showHistory: true,
           onBack: () => handleBackToHome(false),
@@ -260,15 +270,13 @@ export default function App() {
   };
 
   const topBar = getTopBarConfig();
-  const showBottomNav =
-    screen === 'home' || screen === 'detail' || screen === 'history';
 
   return (
     <div
-      data-text-scale={isLargeText ? '200' : '100'}
-      className="mobile-viewport-stage text-[var(--md-sys-color-on-surface)]"
+      data-text-scale={String(textScale)}
+      className="app-viewport-stage text-[var(--md-sys-color-on-surface)]"
     >
-      <div className="mobile-app-shell flex flex-col">
+      <div className="app-shell flex flex-col">
         <a href="#main-content" className="skip-link">
           Preskočiť na hlavný obsah
         </a>
@@ -288,21 +296,21 @@ export default function App() {
           onBack={topBar.onBack}
           showHistory={topBar.showHistory}
           onOpenHistory={handleOpenHistory}
-          isLargeText={isLargeText}
-          onToggleLargeText={handleToggleLargeText}
+          textScale={textScale}
+          isTextScaleOpen={isTextScaleOpen}
+          onOpenTextScale={() => setIsTextScaleOpen(true)}
         />
 
         <main
           id="main-content"
-          className="flex w-full flex-1 flex-col px-4 py-4"
+          tabIndex={-1}
+          className="flex w-full flex-1 flex-col px-4 py-4 outline-none sm:px-6 sm:py-6"
           style={{
-            paddingBottom: showBottomNav
-              ? '16px'
-              : 'max(20px, env(safe-area-inset-bottom))',
+            paddingBottom: 'max(24px, env(safe-area-inset-bottom))',
           }}
         >
           {screen === 'home' && (
-            <HomeScreen
+            <HomePage
               trackingInput={trackingInput}
               onChangeInput={setTrackingInput}
               onPasteSampleOrClipboard={handlePasteSampleOrClipboard}
@@ -310,28 +318,27 @@ export default function App() {
               onSubmitTracking={handleSubmitTracking}
               onSimulateConnectionError={handleSimulateConnectionError}
               onSimulateInvalidNumber={handleSimulateInvalidNumber}
-              isLargeText={isLargeText}
+              textScale={textScale}
               inputRef={homeInputRef}
               headingRef={headingRef}
             />
           )}
 
           {screen === 'detail' && (
-            <DetailScreen
+            <DetailPage
               parcel={activeParcel}
-              isLargeText={isLargeText}
-              onToggleLargeText={handleToggleLargeText}
+              textScale={textScale}
               onOpenHistory={handleOpenHistory}
-              onBackHome={() => handleBackToHome(false)}
+              onOpenTextScale={() => setIsTextScaleOpen(true)}
               headingRef={headingRef}
             />
           )}
 
           {screen === 'history' && (
-            <HistoryScreen
+            <HistoryPage
               parcels={PARCELS}
               activeParcelId={activeParcel.id}
-              isLargeText={isLargeText}
+              textScale={textScale}
               onSelectParcel={handleSelectHistoryParcel}
               onBackToDetail={handleBackToDetail}
               headingRef={headingRef}
@@ -339,14 +346,14 @@ export default function App() {
           )}
 
           {screen === 'error-connection' && (
-            <ConnectionErrorScreen
+            <ConnectionErrorPage
               onRetry={() => handleBackToHome(false)}
               headingRef={headingRef}
             />
           )}
 
           {screen === 'error-invalid' && (
-            <InvalidNumberScreen
+            <InvalidNumberPage
               invalidValue={invalidValue}
               onChangeInvalidValue={setInvalidValue}
               onRetryWithEditedValue={handleRetryWithEditedInvalid}
@@ -357,14 +364,12 @@ export default function App() {
           )}
         </main>
 
-        {showBottomNav && (
-          <BottomNavBar
-            currentScreen={screen}
-            isLargeText={isLargeText}
-            onGoHome={() => handleBackToHome(false)}
-            onGoHistory={handleOpenHistory}
-          />
-        )}
+        <TextScaleSheet
+          isOpen={isTextScaleOpen}
+          textScale={textScale}
+          onSelectScale={handleSelectTextScale}
+          onClose={() => setIsTextScaleOpen(false)}
+        />
       </div>
     </div>
   );

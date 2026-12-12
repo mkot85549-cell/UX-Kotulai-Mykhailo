@@ -7,6 +7,21 @@ export type ScreenId =
 
 export type ParcelStatus = 'in_transit' | 'picked_up' | 'ready_for_pickup';
 
+export type TextScale = 100 | 125 | 150 | 175 | 200;
+
+export interface TextScaleOption {
+  scale: TextScale;
+  label: string;
+}
+
+export const TEXT_SCALE_OPTIONS: TextScaleOption[] = [
+  { scale: 100, label: 'Štandardná (100 %)' },
+  { scale: 125, label: 'Mierne zväčšená (125 %)' },
+  { scale: 150, label: 'Veľká (150 %)' },
+  { scale: 175, label: 'Veľmi veľká (175 %)' },
+  { scale: 200, label: 'Maximálna · PP02 (200 %)' },
+];
+
 export interface ParcelRecord {
   id: string;
   trackingNumber: string;
