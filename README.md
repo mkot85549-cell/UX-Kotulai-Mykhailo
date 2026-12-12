@@ -42,7 +42,7 @@ npm run build
 
 ## Videoprezentácia finálneho prototypu
 
-- **Odkaz na verejné video (YouTube Unlisted, max. 3 minúty):** `[DOPLNIŤ ODKAZ NA YOUTUBE UNLISTED VIDEO — max. 3 minúty]`
+- **Odkaz na verejné video (YouTube Unlisted, max. 3 minúty):** `https://youtu.be/fEaKZzSw5uE`
 
 Video demonštruje:
 1. Prechod hlavným scenárom (`PP01–PP03`) od zadania čísla po detail a históriu zásielok.
